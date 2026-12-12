@@ -73,6 +73,38 @@
     [[3, 10, "s"], [4, 10, "w"], [5, 10, "w"], [6, 10, "w"], [7, 10, "w"], [8, 10, "w"], [9, 10, "w"], [10, 10, "w"]],
   ];
 
+  // Singing: the mouth opens and closes.
+  var SING = [
+    [[5, 5, "d"], [6, 5, "d"]],
+    [[5, 5, "d"], [6, 5, "d"], [5, 6, "d"], [6, 6, "d"]],
+  ];
+
+  // Piano, seen from behind: the elbows move out and in.
+  var PIANO = [
+    [[1, 11, "."], [0, 10, "o"], [0, 11, "o"]],
+    [[10, 11, "."], [11, 10, "o"], [11, 11, "o"]],
+  ];
+
+  // Badminton: the right arm holds a racket that swings up and forward.
+  var RACKET = [
+    [
+      [10, 9, "."], [10, 10, "."], [10, 11, "."],
+      [11, 8, "o"], [11, 7, "o"], [12, 6, "s"], [12, 5, "n"], [12, 4, "n"],
+      [12, 0, "w"], [11, 1, "w"], [13, 1, "w"], [11, 2, "w"], [13, 2, "w"], [12, 3, "w"],
+    ],
+    [
+      [10, 9, "."], [10, 10, "."], [10, 11, "."],
+      [11, 9, "o"], [11, 8, "o"], [12, 7, "s"], [12, 6, "n"], [12, 5, "n"],
+      [12, 1, "w"], [11, 2, "w"], [13, 2, "w"], [11, 3, "w"], [13, 3, "w"], [12, 4, "w"],
+    ],
+  ];
+
+  // Swimming (seen from behind): one arm reaches overhead, then the other.
+  var SWIM = [
+    [1, 9, "."], [1, 10, "."], [1, 11, "."],
+    [0, 8, "o"], [0, 7, "o"], [0, 6, "s"], [0, 5, "s"],
+  ];
+
   var SHARED = { b: "#b3601f", n: "#2a160a", d: "#2a160a", w: "#efe3c0" };
 
   var PEOPLE = {
@@ -102,6 +134,10 @@
     }
 
     if (opts.pose === "wave") set(WAVE[opts.frame % 2], opts.mirror);
+    if (opts.pose === "sing") set(SING[opts.frame % 2], false);
+    if (opts.pose === "piano") set(PIANO[opts.frame % 2], false);
+    if (opts.pose === "racket") set(RACKET[opts.frame % 2], false);
+    if (opts.pose === "swim") set(SWIM, opts.frame % 2 === 1);
     if (opts.pose === "play") {
       set(VIOLIN, false);
       set(BOW[opts.frame % 3], false);
@@ -124,7 +160,7 @@
   }
 
   // opts: facing ("front" or "back"), legs ("stand", "stepA", "stepB"),
-  // pose ("wave" or "play"), frame (animation step), mirror (wave with the other arm).
+  // pose ("wave", "play", "sing", "piano", "racket" or "swim"), frame (animation step), mirror (wave with the other arm).
   function draw(ctx, who, opts, x, baseY, scale) {
     var key = [who, opts.facing, opts.legs, opts.pose || "", opts.frame || 0, opts.mirror ? 1 : 0].join("|");
     if (!cache[key]) cache[key] = build(who, opts);

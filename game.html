@@ -45,7 +45,9 @@
         <canvas id="scene" width="320" height="180" role="img" aria-label="A pixel-art forest at night with a signpost, lanterns and fireflies"></canvas>
 
         <div class="dpad" role="group" aria-label="Choose a direction">
+          <button class="btn dpad-grove" type="button" data-view="grove">Skills: Languages</button>
           <button class="btn dpad-up" type="button" data-view="up">Ahead: Projects</button>
+          <button class="btn dpad-lake" type="button" data-view="lake">Lake: Sports</button>
           <button class="btn dpad-left" type="button" data-view="left">Left: About</button>
           <button class="btn btn-alt dpad-center" type="button" data-view="center">Crossroads</button>
           <button class="btn dpad-right" type="button" data-view="right">Right: Music</button>
@@ -55,7 +57,7 @@
           <button class="btn" type="button" data-walk="forward">Walk closer</button>
           <button class="btn" type="button" data-walk="back">Walk back</button>
         </div>
-        <p class="hint">At the crossroads, the arrow keys or W, A, S, D choose a path. Once on a path, up and down walk you closer or back, and left and right turn. Esc returns to the crossroads.</p>
+        <p class="hint">At the crossroads, the arrow keys or W, A, S, D choose a path. Press Q for the mushroom grove and E for the lake. Once on a path, up and down walk you closer or back, and left and right turn. Esc returns to the crossroads.</p>
       </div>
     </section>
 
@@ -66,7 +68,7 @@
 
     <!-- Content for each direction. The script copies the matching template into the panel. -->
     <template id="view-center" data-title="the crossroads">
-      <p>This is the crossroads. The sign has four boards. Choose a path and she will walk there: left for About, right for Music, ahead for Projects, behind for Contact.</p>
+      <p>This is the crossroads. The sign has four boards. Choose a path and she will walk there: left for About, right for Music, ahead for Projects, behind for Contact, the mushroom grove (key Q) for languages, and the lake path (key E) for sports.</p>
     </template>
 
     <template id="view-left" data-title="left: about">
@@ -85,11 +87,20 @@
       <div class="panel-split">
         <img src="images/music-stage.jpg" width="1320" height="725" loading="lazy" alt="A string ensemble on stage with violinists, a conductor and a grand piano">
         <div>
-          <p>Violin, voice and piano. I graduated from the G. Garayev Central School of Arts and am a laureate of international music competitions.</p>
+          <p>Violin, piano and voice. I graduated from the G. Garayev Central School of Arts and am a laureate of international music competitions.</p>
           <p>I also trained in musical theatre (opera) for a year.</p>
-          <p><a href="about.html#music">More on the About page</a></p>
         </div>
       </div>
+      <p>The glade has a violin, a piano and a microphone. Click one, or pick below, and she will walk over and play.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-station="violin" aria-pressed="false">Violin</button>
+        <button class="btn" type="button" data-station="piano" aria-pressed="false">Piano</button>
+        <button class="btn" type="button" data-station="mic" aria-pressed="false">Voice</button>
+      </div>
+      <p class="station-note" data-note="violin" hidden>Violin: I am a laureate of international competitions as a violinist.</p>
+      <p class="station-note" data-note="piano" hidden>Piano: I am also a laureate of international competitions as a pianist.</p>
+      <p class="station-note" data-note="mic" hidden>Voice: I perform as a vocalist and am a laureate of international competitions. I also trained in opera for a year.</p>
+      <p class="panel-note"><a href="about.html#music">More on the About page</a></p>
     </template>
 
     <template id="view-up" data-title="ahead: projects">
@@ -115,6 +126,41 @@
         <p><a href="https://www.youtube.com/watch?v=R9nPVPyVmLs" target="_blank" rel="noopener">Watch on YouTube</a></p>
       </div>
       <p class="panel-note"><a href="projects.html">Open the full Projects page</a></p>
+    </template>
+
+    <template id="view-lake" data-title="lake: sports">
+      <p>A lake with a badminton court beside it. Click the court or the water, or pick below, and she will walk over.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-station="badminton" aria-pressed="false">Badminton</button>
+        <button class="btn" type="button" data-station="swim" aria-pressed="false">Swimming</button>
+      </div>
+      <p class="station-note" data-note="badminton" hidden>Badminton: I have trained for 2 years.</p>
+      <p class="station-note" data-note="swim" hidden>Swimming: I have trained for 2 years.</p>
+      <p class="panel-note"><a href="about.html">More interests on the About page</a></p>
+    </template>
+
+    <template id="view-grove" data-title="skills: languages">
+      <p>Four big mushrooms hold the programming and web languages I use. She hops across them, and each one lights up while she stands on it. Click a mushroom, or pick one below.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-station="python" aria-pressed="false">Python</button>
+        <button class="btn" type="button" data-station="cplus" aria-pressed="false">C++</button>
+        <button class="btn" type="button" data-station="html" aria-pressed="false">HTML</button>
+        <button class="btn" type="button" data-station="sql" aria-pressed="false">SQL</button>
+      </div>
+      <p class="station-note" data-note="python" hidden>Python (programming): intermediate.</p>
+      <p class="station-note" data-note="cplus" hidden>C++ (programming): basic.</p>
+      <p class="station-note" data-note="html" hidden>HTML (web): intermediate.</p>
+      <p class="station-note" data-note="sql" hidden>SQL (web and data): intermediate.</p>
+      <h3 class="panel-heading">Spoken languages (the flags above)</h3>
+      <ul class="plain-list level-list">
+        <li><span>Azerbaijani (AZ)</span><span class="level">C2</span></li>
+        <li><span>Turkish (TR)</span><span class="level">C2</span></li>
+        <li><span>English (EN)</span><span class="level">C1</span></li>
+        <li><span>Russian (RU)</span><span class="level">C1</span></li>
+        <li><span>Italian (IT)</span><span class="level">A2</span></li>
+        <li><span>Arabic (AR)</span><span class="level">A2</span></li>
+      </ul>
+      <p class="panel-note"><a href="about.html">Open the full About page</a></p>
     </template>
 
     <template id="view-down" data-title="behind: contact">
