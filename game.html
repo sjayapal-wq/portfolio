@@ -51,7 +51,11 @@
           <button class="btn dpad-right" type="button" data-view="right">Right: Music</button>
           <button class="btn dpad-down" type="button" data-view="down">Behind: Contact</button>
         </div>
-        <p class="hint">Use the arrow keys or W, A, S, D to turn. Press Esc to go back to the crossroads.</p>
+        <div class="walk-row">
+          <button class="btn" type="button" data-walk="forward">Walk closer</button>
+          <button class="btn" type="button" data-walk="back">Walk back</button>
+        </div>
+        <p class="hint">At the crossroads, the arrow keys or W, A, S, D choose a path. Once on a path, up and down walk you closer or back, and left and right turn. Esc returns to the crossroads.</p>
       </div>
     </section>
 
@@ -62,7 +66,7 @@
 
     <!-- Content for each direction. The script copies the matching template into the panel. -->
     <template id="view-center" data-title="the crossroads">
-      <p>You are standing at a crossroads in the forest. The sign has four boards. Turn left, right, ahead or around to see what is there.</p>
+      <p>This is the crossroads. The sign has four boards. Choose a path and she will walk there: left for About, right for Music, ahead for Projects, behind for Contact.</p>
     </template>
 
     <template id="view-left" data-title="left: about">
@@ -89,18 +93,34 @@
     </template>
 
     <template id="view-up" data-title="ahead: projects">
-      <p>Three lanterns hang from the branch, one for each project.</p>
-      <ol class="panel-list">
-        <li><strong>Logic Gates.</strong> A team built NOT, AND and OR gate circuits. I recorded the intro and gave the project data. <a href="https://www.youtube.com/watch?v=n3rLILv75p8" target="_blank" rel="noopener">Watch</a></li>
-        <li><strong>Hour of AI.</strong> I explained the code to the students. <a href="https://www.youtube.com/watch?v=VHGVe7tmvZs" target="_blank" rel="noopener">Watch</a></li>
-        <li><strong>Robotics.</strong> I edited the final video and tested the robot's forward movement and noise sensor. <a href="https://www.youtube.com/watch?v=R9nPVPyVmLs" target="_blank" rel="noopener">Watch</a></li>
-      </ol>
-      <p><a href="projects.html">Open the full Projects page</a></p>
+      <p>Three lanterns hang from the branch, one for each project. Click a lantern, or pick a project below, to see what I did.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-lantern="0" aria-pressed="false">1 &middot; Logic Gates</button>
+        <button class="btn" type="button" data-lantern="1" aria-pressed="false">2 &middot; Hour of AI</button>
+        <button class="btn" type="button" data-lantern="2" aria-pressed="false">3 &middot; Robotics</button>
+      </div>
+      <div class="project-detail" data-detail="0" hidden>
+        <h3>Project 1: Logic Gates</h3>
+        <p>Our team assembled and checked NOT, AND and OR gate circuits together. <strong>My part:</strong> I recorded the introduction and gave the data on how the project went.</p>
+        <p><a href="https://www.youtube.com/watch?v=n3rLILv75p8" target="_blank" rel="noopener">Watch on YouTube</a></p>
+      </div>
+      <div class="project-detail" data-detail="1" hidden>
+        <h3>Project 2: Hour of AI</h3>
+        <p><strong>My part:</strong> I explained the code to the students.</p>
+        <p><a href="https://www.youtube.com/watch?v=VHGVe7tmvZs" target="_blank" rel="noopener">Watch on YouTube</a></p>
+      </div>
+      <div class="project-detail" data-detail="2" hidden>
+        <h3>Project 3: Robotics</h3>
+        <p><strong>My part:</strong> I edited the final video, brought a separate Type-C cable so the robot could connect over USB, and checked how the robot ran forward and how the noise sensor responded.</p>
+        <p><a href="https://www.youtube.com/watch?v=R9nPVPyVmLs" target="_blank" rel="noopener">Watch on YouTube</a></p>
+      </div>
+      <p class="panel-note"><a href="projects.html">Open the full Projects page</a></p>
     </template>
 
     <template id="view-down" data-title="behind: contact">
-      <p>A mailbox stands by the path. Letters are welcome.</p>
-      <ul class="plain-list">
+      <p>A mailbox stands by the path. Click it, or use the button, to open it.</p>
+      <button class="btn" type="button" data-action="mailbox" aria-expanded="false">Open the mailbox</button>
+      <ul class="plain-list mail-content" data-mail-content hidden>
         <li><span class="label">Email</span><a href="mailto:sjayapal22831@ada.edu.az">sjayapal22831@ada.edu.az</a></li>
         <li><span class="label">GitHub</span><a href="https://github.com/sjayapal-wq" target="_blank" rel="noopener">github.com/sjayapal-wq</a></li>
         <li><span class="label">LinkedIn</span>Shenay Jayapal</li>
@@ -115,6 +135,7 @@
 
   <script src="js/sprites.js"></script>
   <script src="js/stars.js"></script>
+  <script src="js/characters.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

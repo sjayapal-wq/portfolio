@@ -1,4 +1,4 @@
-// Forest game: a pixel scene with a signpost. Turning shows a different part of the portfolio.
+// Forest game: a pixel girl walks from the signpost to each part of the portfolio.
 (function () {
   "use strict";
 
@@ -6,13 +6,15 @@
   var ctx = canvas.getContext("2d");
   var panelTitle = document.getElementById("panel-title");
   var panelBody = document.getElementById("panel-body");
-  var buttons = document.querySelectorAll("[data-view]");
+  var viewButtons = document.querySelectorAll("[data-view]");
+  var walkButtons = document.querySelectorAll("[data-walk]");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var W = canvas.width;
   var H = canvas.height;
   var HORIZON = 96;
   var FADE_MS = 260;
+  var SPEED = 38; // scene pixels per second
   var FONT = '8px "Press Start 2P"';
 
   // Links such as game.html#music open straight into that part of the forest.
@@ -34,11 +36,44 @@
   var PATH_BEND = { center: 0, left: -46, right: 46, up: 0, down: 0 };
   var MOON_X = { center: 244, left: 70, right: 252, up: 262, down: 92 };
 
+  // Where the girl starts (at the signpost) and where she stops in each view.
+  var START = { x: 160, y: 172 };
+  var DEST = {
+    center: START,
+    left: { x: 142, y: 138 },
+    right: { x: 160, y: 142 },
+    up: { x: 160, y: 140 },
+    down: { x: 170, y: 136 },
+  };
+
+  var LANTERNS = [
+    { x: 80, drop: 26 },
+    { x: 160, drop: 44 },
+    { x: 240, drop: 32 },
+  ];
+  var MAILBOX = { x: 184, y: 88, w: 32, h: 46 };
+  var FRIENDS = [
+    { who: "brunette", x: 98, y: 134 },
+    { who: "blonde", x: 116, y: 134 },
+  ];
+
   var current = "center";
   var changedAt = -FADE_MS;
   var scenery = {};
   var stars = [];
   var flies = [];
+
+  // The girl: position, where she is heading, and what she is doing.
+  var hero = { x: START.x, y: START.y, facing: "back", moving: false };
+  var target = null;
+  var autoBack = false;
+  var manual = 0; // +1 walking closer, -1 walking back, set by held keys
+  var walkClock = 0;
+  var arrivedAt = null;
+  var activeLantern = -1;
+  var mailOpen = false;
+  var mailAmount = 0;
+  var pendingMail = false;
 
   function seeded(seed) {
     return function () {
@@ -81,6 +116,11 @@
         if (row[c] === "x") ctx.fillRect(x + c, y + r, 1, 1);
       }
     });
+  }
+
+  // People shrink as they walk away from the viewer.
+  function scaleAt(y) {
+    return 0.5 + (y - HORIZON) * 0.0135;
   }
 
   // ---------- Scenery ----------
@@ -204,7 +244,6 @@
     rect(160, 34, 18, 2, "#5a3d26");
     window.Sprites.draw(ctx, "lantern", 172, 36, 1);
     glow(176, 41, 24, 0.14);
-    // Soft shadow at the foot of the post.
     rect(150, 148, 20, 2, "#06130b");
 
     ctx.font = FONT;
@@ -224,20 +263,28 @@
   }
 
   function drawCabin() {
-    // Roof, walls, window, door and chimney.
-    rect(144, 70, 6, 14, "#1c1428");
-    for (var row = 0; row < 20; row++) {
-      var w = 8 + row * 3.4;
-      rect(130 - w / 2, 80 + row, Math.round(w), 1, row < 2 ? "#3b2a52" : "#241a36");
+    // Chimney, roof, walls, window and door.
+    rect(144, 62, 6, 14, "#1c1428");
+    for (var row = 0; row < 24; row++) {
+      var w = 8 + row * 3.2;
+      rect(130 - w / 2, 72 + row, Math.round(w), 1, row < 2 ? "#3b2a52" : "#241a36");
     }
-    rect(100, 100, 60, 28, "#3a2a22");
-    rect(100, 100, 60, 2, "#4a3629");
-    glow(117, 113, 20, 0.16);
-    rect(110, 107, 14, 11, "#f2a93b");
-    rect(116, 107, 1, 11, "#5a3d26");
-    rect(110, 112, 14, 1, "#5a3d26");
-    rect(136, 106, 12, 22, "#24160f");
-    rect(145, 117, 1, 2, "#f2a93b");
+    rect(100, 96, 60, 32, "#3a2a22");
+    rect(100, 96, 60, 2, "#4a3629");
+    glow(115, 110, 20, 0.16);
+    rect(108, 104, 14, 11, "#f2a93b");
+    rect(114, 104, 1, 11, "#5a3d26");
+    rect(108, 109, 14, 1, "#5a3d26");
+    rect(136, 110, 12, 18, "#24160f");
+    rect(145, 119, 1, 2, "#f2a93b");
+
+    // The house is named ADA.
+    rect(125, 97, 34, 11, "#2c1c10");
+    rect(126, 98, 32, 9, "#7a5230");
+    ctx.font = FONT;
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#f3e8d2";
+    ctx.fillText("ADA", 130, 98);
 
     // Lantern post beside the cabin.
     rect(183, 104, 2, 30, "#5a3d26");
@@ -251,54 +298,81 @@
       rect(0, 40 + i * 6, W, 1, "rgba(163, 132, 230, 0.28)");
     }
 
-    var bob = reduceMotion ? 0 : Math.round(Math.sin(t * 0.0012) * 2);
-    glow(160, 82 + bob, 30, 0.1);
-    window.Sprites.draw(ctx, "violin", 145, 58 + bob, 3);
-
-    // Notes drift upward and wrap around.
-    for (var n = 0; n < 4; n++) {
-      var phase = reduceMotion ? n * 22 : (t * 0.012 + n * 22) % 88;
-      var x = 100 + n * 36 + (n % 2) * 6;
-      var y = 108 - phase;
-      window.Sprites.draw(ctx, "note", x, Math.round(y), 2);
-    }
-
     // A flat stone to stand on.
-    rect(138, 120, 44, 4, "#2a2440");
-    rect(142, 124, 36, 2, "#1d1830");
+    rect(138, 142, 44, 4, "#2a2440");
+    rect(142, 146, 36, 2, "#1d1830");
+
+    // The violin hovers until she arrives, then drifts down into her hands.
+    var bob = reduceMotion ? 0 : Math.round(Math.sin(t * 0.0012) * 2);
+    var violinY = 84 + bob;
+    var show = true;
+    if (arrivedAt !== null) {
+      var progress = Math.min((t - arrivedAt) / 500, 1);
+      violinY = 84 + progress * 36;
+      show = progress < 1;
+    }
+    if (show) {
+      glow(160, violinY + 16, 30, 0.1);
+      window.Sprites.draw(ctx, "violin", 150, Math.round(violinY), 2);
+    }
+  }
+
+  function drawNotes(t) {
+    // Notes float up from the violin while she plays.
+    var scale = scaleAt(hero.y);
+    for (var n = 0; n < 4; n++) {
+      var phase = reduceMotion ? n * 14 : (t * 0.012 + n * 14) % 56;
+      var x = hero.x + 10 * scale + n * 9 + (n % 2) * 5;
+      var y = hero.y - 22 * scale - phase;
+      window.Sprites.draw(ctx, "note", Math.round(x), Math.round(y), 1);
+    }
   }
 
   function drawProjectLanterns() {
     // A branch across the top with three lanterns, one for each project.
     rect(0, 14, W, 4, "#2d1f15");
     rect(0, 14, W, 1, "#3d2a1c");
-    var drops = [[80, 26], [160, 44], [240, 32]];
-    drops.forEach(function (drop, i) {
-      var x = drop[0];
-      var length = drop[1];
-      rect(x, 18, 1, length, "#5a3d26");
-      window.Sprites.draw(ctx, "lantern", x - 13, 18 + length, 3);
-      glow(x, 18 + length + 15, 32, 0.12);
+    LANTERNS.forEach(function (lantern, i) {
+      var x = lantern.x;
+      var top = 18 + lantern.drop;
+      var active = i === activeLantern;
+      rect(x, 18, 1, lantern.drop, "#5a3d26");
+      window.Sprites.draw(ctx, "lantern", x - 13, top, 3);
+      glow(x, top + 15, active ? 46 : 32, active ? 0.26 : 0.12);
       ctx.font = FONT;
       ctx.textBaseline = "top";
-      ctx.fillStyle = "#f3e8d2";
-      ctx.fillText(String(i + 1), x - 3, 18 + length + 36);
+      ctx.fillStyle = active ? "#ffd27a" : "#f3e8d2";
+      ctx.fillText(String(i + 1), x - 3, top + 36);
     });
   }
 
-  function drawMailbox() {
-    rect(157, 90, 5, 58, "#5a3d26");
-    rect(142, 74, 36, 18, "#4a2a82");
-    rect(142, 74, 36, 2, "#6a45ab");
-    rect(145, 71, 30, 3, "#4a2a82");
-    rect(148, 82, 24, 2, "#1a1030");
-    rect(178, 64, 3, 22, "#d63f9b");
-    rect(178, 64, 10, 5, "#f27cc0");
-    rect(150, 148, 20, 2, "#06130b");
+  function drawMailbox(t) {
+    // Post and box.
+    rect(195, 106, 3, 24, "#5a3d26");
+    rect(186, 96, 22, 11, "#4a2a82");
+    rect(186, 96, 22, 1, "#6a45ab");
+    rect(188, 94, 18, 2, "#4a2a82");
+    rect(208, 90, 2, 12, "#d63f9b");
+    rect(208, 90, 6, 3, "#f27cc0");
 
-    window.Sprites.draw(ctx, "lantern", 196, 118, 2);
-    glow(205, 128, 22, 0.14);
-    rect(204, 140, 2, 8, "#5a3d26");
+    if (mailAmount < 0.2) {
+      // Door closed.
+      rect(188, 98, 18, 8, "#5b36a0");
+      rect(196, 101, 2, 2, "#ffd27a");
+    } else {
+      // Door open: dark inside, the door folded down, a letter sticking out.
+      rect(188, 98, 18, 8, "#12081f");
+      rect(187, 107, 20, 3, "#6a45ab");
+      var lift = Math.round(7 * mailAmount);
+      var sway = reduceMotion ? 0 : Math.round(Math.sin(t * 0.004));
+      rect(191, 98 - lift + sway, 12, 9, "#f3e8d2");
+      rect(196, 101 - lift + sway, 2, 2, "#d63f9b");
+    }
+
+    // A small lantern on a stake beside it.
+    rect(217, 118, 2, 12, "#5a3d26");
+    window.Sprites.draw(ctx, "lantern", 214, 108, 1);
+    glow(218, 113, 18, 0.14);
   }
 
   var PROPS = {
@@ -309,6 +383,72 @@
     down: drawMailbox,
   };
 
+  // ---------- People ----------
+
+  function atDestination() {
+    var dest = DEST[current];
+    return current !== "center" && Math.hypot(hero.x - dest.x, hero.y - dest.y) < 1.5;
+  }
+
+  function heroLook(now) {
+    var look = { facing: hero.facing, legs: "stand", frame: 0 };
+    if (hero.moving && !reduceMotion) {
+      look.legs = Math.floor(walkClock / 0.17) % 2 ? "stepA" : "stepB";
+    }
+
+    if (atDestination() && !hero.moving) {
+      var step = reduceMotion ? 0 : Math.floor(now / 200);
+      if (current === "left") {
+        look.facing = "front";
+        look.pose = "wave";
+        look.mirror = true;
+        look.frame = reduceMotion ? 0 : Math.floor(now / 260) % 2;
+      } else if (current === "right") {
+        look.facing = "front";
+        look.pose = "play";
+        look.frame = [0, 1, 2, 1][step % 4];
+      }
+    }
+    return look;
+  }
+
+  function drawPeople(now) {
+    var actors = [];
+
+    if (current === "left") {
+      FRIENDS.forEach(function (friend) {
+        // The friends wait until she gets close, then wave.
+        var near = Math.hypot(hero.x - friend.x, hero.y - friend.y) < 70;
+        actors.push({
+          who: friend.who,
+          x: friend.x,
+          y: friend.y,
+          look: {
+            facing: "front",
+            legs: "stand",
+            pose: near ? "wave" : "",
+            frame: reduceMotion ? 0 : Math.floor(now / 260) % 2,
+          },
+        });
+      });
+    }
+
+    var bounce = hero.moving && Math.floor(walkClock / 0.17) % 2 ? 1 : 0;
+    actors.push({ who: "hero", x: hero.x, y: hero.y - bounce, look: heroLook(now) });
+
+    // Whoever is further down the screen is drawn last, so they stand in front.
+    actors.sort(function (a, b) {
+      return a.y - b.y;
+    });
+    actors.forEach(function (actor) {
+      window.Characters.draw(ctx, actor.who, actor.look, actor.x, actor.y, scaleAt(actor.y));
+    });
+
+    if (current === "right" && atDestination() && arrivedAt !== null && now - arrivedAt > 500) {
+      drawNotes(now);
+    }
+  }
+
   // ---------- Frame ----------
 
   function render(now) {
@@ -317,6 +457,7 @@
     drawGround(current);
     drawTrees(current);
     PROPS[current](now);
+    drawPeople(now);
     drawFrontTrees();
     drawFireflies(now);
 
@@ -326,70 +467,304 @@
     }
   }
 
-  var lastDraw = 0;
+  function requestRender() {
+    if (reduceMotion) render(performance.now());
+  }
+
+  // ---------- Movement ----------
+
+  function update(dt, now) {
+    var goal = null;
+    var walkingBack = false;
+    if (manual > 0) {
+      goal = DEST[current];
+    } else if (manual < 0) {
+      goal = START;
+      walkingBack = true;
+    } else if (target) {
+      goal = target;
+      walkingBack = autoBack;
+    }
+
+    hero.moving = false;
+    if (goal) {
+      var dx = goal.x - hero.x;
+      var dy = goal.y - hero.y;
+      var distance = Math.hypot(dx, dy);
+      var step = SPEED * dt;
+      if (distance <= step) {
+        hero.x = goal.x;
+        hero.y = goal.y;
+        if (manual === 0) target = null;
+        if (walkingBack && goal === START && current !== "center") {
+          setView("center");
+          return;
+        }
+      } else {
+        hero.x += (dx / distance) * step;
+        hero.y += (dy / distance) * step;
+        hero.moving = true;
+        hero.facing = dy > 0 ? "front" : "back";
+        walkClock += dt;
+      }
+    }
+
+    var there = atDestination();
+    if (there && arrivedAt === null) arrivedAt = now;
+    if (!there) arrivedAt = null;
+    if (there && pendingMail) {
+      pendingMail = false;
+      setMailbox(true);
+    }
+
+    // The mailbox door opens and closes over about a third of a second.
+    mailAmount += ((mailOpen ? 1 : -1) * dt) / 0.3;
+    mailAmount = Math.max(0, Math.min(1, mailAmount));
+  }
+
+  var lastTime = 0;
 
   function loop(now) {
-    if (now - lastDraw > 33) {
-      render(now);
-      lastDraw = now;
-    }
+    var dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+    update(dt, now);
+    render(now);
     requestAnimationFrame(loop);
   }
 
   // ---------- Panel and input ----------
 
+  function syncPanel() {
+    panelBody.querySelectorAll("[data-lantern]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.lantern) === activeLantern));
+    });
+    panelBody.querySelectorAll("[data-detail]").forEach(function (detail) {
+      detail.hidden = Number(detail.dataset.detail) !== activeLantern;
+    });
+
+    var mailButton = panelBody.querySelector("[data-action='mailbox']");
+    var mailContent = panelBody.querySelector("[data-mail-content]");
+    if (mailButton) {
+      mailButton.textContent = mailOpen ? "Close the mailbox" : "Open the mailbox";
+      mailButton.setAttribute("aria-expanded", String(mailOpen));
+    }
+    if (mailContent) mailContent.hidden = !mailOpen;
+  }
+
   function showPanel(view) {
     var template = document.getElementById("view-" + view);
     panelTitle.textContent = template.dataset.title;
     panelBody.replaceChildren(template.content.cloneNode(true));
+
+    panelBody.querySelectorAll("[data-lantern]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        selectLantern(Number(button.dataset.lantern));
+      });
+    });
+    var mailButton = panelBody.querySelector("[data-action='mailbox']");
+    if (mailButton) mailButton.addEventListener("click", toggleMailbox);
+    syncPanel();
   }
 
   function setView(view) {
     if (view === current) return;
     current = view;
     changedAt = performance.now();
+    hero.x = START.x;
+    hero.y = START.y;
+    hero.facing = "back";
+    hero.moving = false;
+    manual = 0;
+    autoBack = false;
+    activeLantern = -1;
+    pendingMail = false;
+    mailOpen = false;
+    mailAmount = 0;
+    arrivedAt = null;
+    target = view === "center" ? null : DEST[view];
+
+    if (reduceMotion && target) {
+      hero.x = target.x;
+      hero.y = target.y;
+      target = null;
+      arrivedAt = changedAt;
+    }
+
     showPanel(view);
-    buttons.forEach(function (button) {
+    viewButtons.forEach(function (button) {
       button.setAttribute("aria-current", button.dataset.view === view ? "true" : "false");
     });
-    if (reduceMotion) render(changedAt);
+    walkButtons.forEach(function (button) {
+      button.disabled = view === "center";
+    });
+    requestRender();
   }
 
   function turn(direction) {
     setView(current === OPPOSITE[direction] ? "center" : direction);
   }
 
-  buttons.forEach(function (button) {
+  function walk(direction) {
+    if (current === "center") return;
+    manual = 0;
+    autoBack = direction === "back";
+    if (reduceMotion) {
+      if (autoBack) {
+        setView("center");
+      } else {
+        hero.x = DEST[current].x;
+        hero.y = DEST[current].y;
+        arrivedAt = performance.now();
+        requestRender();
+      }
+      return;
+    }
+    target = autoBack ? START : DEST[current];
+  }
+
+  function selectLantern(index) {
+    activeLantern = index;
+    target = { x: LANTERNS[index].x, y: DEST.up.y };
+    autoBack = false;
+    manual = 0;
+    if (reduceMotion) {
+      hero.x = target.x;
+      hero.y = target.y;
+      target = null;
+    }
+    syncPanel();
+    requestRender();
+  }
+
+  function setMailbox(open) {
+    mailOpen = open;
+    if (reduceMotion) mailAmount = open ? 1 : 0;
+    syncPanel();
+    requestRender();
+  }
+
+  function toggleMailbox() {
+    if (mailOpen) {
+      setMailbox(false);
+    } else if (atDestination() || reduceMotion) {
+      if (reduceMotion) walk("forward");
+      setMailbox(true);
+    } else {
+      // Walk over first, then open it.
+      pendingMail = true;
+      walk("forward");
+    }
+  }
+
+  function pointerPosition(event) {
+    var box = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - box.left) * W) / box.width,
+      y: ((event.clientY - box.top) * H) / box.height,
+    };
+  }
+
+  // Returns the clickable thing under the pointer, if any.
+  function hitTest(point) {
+    if (current === "up") {
+      for (var i = 0; i < LANTERNS.length; i++) {
+        var top = 18 + LANTERNS[i].drop;
+        if (Math.abs(point.x - LANTERNS[i].x) < 15 && point.y >= top && point.y <= top + 34) {
+          return { type: "lantern", index: i };
+        }
+      }
+    }
+    if (current === "down") {
+      if (
+        point.x >= MAILBOX.x && point.x <= MAILBOX.x + MAILBOX.w &&
+        point.y >= MAILBOX.y && point.y <= MAILBOX.y + MAILBOX.h
+      ) {
+        return { type: "mailbox" };
+      }
+    }
+    return null;
+  }
+
+  canvas.addEventListener("click", function (event) {
+    var hit = hitTest(pointerPosition(event));
+    if (!hit) return;
+    if (hit.type === "lantern") selectLantern(hit.index);
+    else toggleMailbox();
+  });
+
+  canvas.addEventListener("mousemove", function (event) {
+    canvas.style.cursor = hitTest(pointerPosition(event)) ? "pointer" : "default";
+  });
+
+  viewButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       setView(button.dataset.view);
     });
   });
 
+  walkButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      walk(button.dataset.walk);
+    });
+  });
+
+  function keyName(event) {
+    return event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  }
+
   document.addEventListener("keydown", function (event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    var key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    if (KEYS[key]) {
+    var key = keyName(event);
+    var direction = KEYS[key];
+
+    if (direction) {
       event.preventDefault();
-      turn(KEYS[key]);
+      if (current !== "center" && (direction === "up" || direction === "down")) {
+        // On a path, up and down walk her closer or back.
+        if (event.repeat) return;
+        if (reduceMotion) {
+          walk(direction === "up" ? "forward" : "back");
+        } else {
+          manual = direction === "up" ? 1 : -1;
+          target = null;
+        }
+      } else {
+        turn(direction);
+      }
     } else if (key === "Escape") {
       setView("center");
     }
   });
 
-  // Wait for the pixel font so the sign text is drawn correctly.
-  buildScenery();
-  showPanel("center");
-  buttons.forEach(function (button) {
-    button.setAttribute("aria-current", button.dataset.view === "center" ? "true" : "false");
+  document.addEventListener("keyup", function (event) {
+    var direction = KEYS[keyName(event)];
+    if ((direction === "up" && manual > 0) || (direction === "down" && manual < 0)) manual = 0;
+  });
+
+  window.addEventListener("blur", function () {
+    manual = 0;
   });
 
   function start() {
     var fromHash = HASHES[window.location.hash.slice(1)];
     if (fromHash) setView(fromHash);
     render(performance.now());
-    if (!reduceMotion) requestAnimationFrame(loop);
+    if (!reduceMotion) {
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
   }
 
+  buildScenery();
+  showPanel("center");
+  viewButtons.forEach(function (button) {
+    button.setAttribute("aria-current", button.dataset.view === "center" ? "true" : "false");
+  });
+  walkButtons.forEach(function (button) {
+    button.disabled = true;
+  });
+
+  // Wait for the pixel font so the sign text is drawn correctly.
   var fontReady = document.fonts && document.fonts.load ? document.fonts.load(FONT) : Promise.resolve();
   fontReady.then(start, start);
 })();
