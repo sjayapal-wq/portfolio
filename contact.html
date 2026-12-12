@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Shenay's Portfolio</title>
+  <meta name="description" content="Email, GitHub and LinkedIn details for Shenay Jayapal.">
+  <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <canvas data-sprite="lantern" data-scale="3" aria-hidden="true"></canvas>
+      Shenay's Portfolio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+        <li><a href="game.html">Forest Game</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">Contact</h1>
+    <p class="page-intro">The quickest way to reach me is my university email.</p>
+
+    <section class="win" aria-labelledby="contact-title">
+      <h2 class="win-title" id="contact-title">get in touch</h2>
+      <div class="win-body">
+        <ul class="plain-list contact-list">
+          <li>
+            <span class="label">Email</span>
+            <span>
+              <a href="mailto:sjayapal22831@ada.edu.az">sjayapal22831@ada.edu.az</a>
+              <button class="btn btn-alt" type="button" data-copy="sjayapal22831@ada.edu.az" data-status="copy-status">Copy</button>
+              <span class="copy-status" id="copy-status" role="status"></span>
+            </span>
+          </li>
+          <li>
+            <span class="label">GitHub</span>
+            <a href="https://github.com/sjayapal-wq" target="_blank" rel="noopener">github.com/sjayapal-wq</a>
+          </li>
+          <li>
+            <span class="label">LinkedIn</span>
+            <span>Shenay Jayapal</span>
+          </li>
+          <li>
+            <span class="label">Location</span>
+            <span>Baku, Azerbaijan</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <canvas class="treeline" data-treeline aria-hidden="true"></canvas>
+  <footer class="site-footer">
+    <p>Shenay Jayapal &middot; ADA University, Baku &middot; Built for SITE 1101</p>
+  </footer>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/stars.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

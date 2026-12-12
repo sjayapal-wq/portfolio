@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shenay's Portfolio</title>
+  <meta name="description" content="Portfolio of Shenay Jayapal, a Computer Science student at ADA University in Baku who wants to become an AI engineer.">
+  <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <canvas data-sprite="lantern" data-scale="3" aria-hidden="true"></canvas>
+      Shenay's Portfolio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="game.html">Forest Game</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="lantern-pair" aria-hidden="true">
+      <canvas data-sprite="lantern" data-scale="5"></canvas>
+      <canvas data-sprite="lantern" data-scale="5"></canvas>
+    </div>
+
+    <section class="win" aria-labelledby="hero-title">
+      <h2 class="win-title" id="hero-title">hello.exe</h2>
+      <div class="win-body hero">
+        <figure class="photo">
+          <img src="images/profile.jpg" width="800" height="800" alt="Portrait of Shenay Jayapal, with long dark hair and glasses, outdoors">
+        </figure>
+        <div>
+          <h1 class="hero-name">Shenay Jayapal</h1>
+          <p class="hero-role">Computer Science student &middot; ADA University, Baku</p>
+          <p>I'm a first-year Computer Science student, and I want to become an AI engineer. I like programming, I like finding out how technology works, and I like building things that actually run.</p>
+          <p>Music has been part of my life for much longer than code. I play the violin and the piano, and I sing. This site covers both sides, and there is a small forest game if you would rather walk around than click.</p>
+          <div class="btn-row">
+            <a class="btn" href="projects.html">See my projects</a>
+            <a class="btn btn-alt" href="about.html">More about me</a>
+            <a class="btn btn-alt" href="game.html">Enter the forest</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2 section-gap">
+      <section class="win" aria-labelledby="quick-title">
+        <h2 class="win-title" id="quick-title">quick facts</h2>
+        <div class="win-body">
+          <ul class="plain-list">
+            <li><span class="label">University</span>ADA University, Computer Science (BSCS, class of 2030)</li>
+            <li><span class="label">High school</span>ADA High School, graduated 2026</li>
+            <li><span class="label">Interests</span>Programming, AI, software development, technology</li>
+            <li><span class="label">Goal</span>To become an AI engineer</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="win" aria-labelledby="music-title">
+        <h2 class="win-title" id="music-title">beyond code</h2>
+        <div class="win-body">
+          <p>I graduated from the G. Garayev Central School of Arts and have been a laureate of international music competitions as a violinist, vocalist and pianist.</p>
+          <p>Outside of music I draw and paint, swim, play badminton, and spent a year training in musical theatre (opera).</p>
+          <a href="about.html#music">Read more</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <canvas class="treeline" data-treeline aria-hidden="true"></canvas>
+  <footer class="site-footer">
+    <p>Shenay Jayapal &middot; ADA University, Baku &middot; Built for SITE 1101</p>
+  </footer>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/stars.js"></script>
+</body>
+</html>

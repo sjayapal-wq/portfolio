@@ -1,0 +1,99 @@
+/* Forest game page */
+
+.game-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.game-body {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 3px solid var(--violet);
+  background: #05070f;
+  image-rendering: pixelated;
+}
+
+.dpad {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    ".    up     ."
+    "left center right"
+    ".    down   .";
+}
+
+.dpad .btn {
+  min-height: 44px;
+}
+
+.dpad-up { grid-area: up; }
+.dpad-left { grid-area: left; }
+.dpad-center { grid-area: center; }
+.dpad-right { grid-area: right; }
+.dpad-down { grid-area: down; }
+
+.dpad .btn[aria-current="true"] {
+  background: var(--amber);
+  color: var(--bg);
+}
+
+.dpad .btn-alt[aria-current="true"] {
+  background: var(--magenta);
+  color: var(--ink);
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 1.15rem;
+}
+
+.game-panel {
+  margin-top: 28px;
+}
+
+.panel-note {
+  color: var(--ink-dim);
+}
+
+.panel-list {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+
+.panel-list li {
+  margin-bottom: 8px;
+}
+
+.panel-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.panel-split img {
+  border: 3px solid var(--violet-lt);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+@media (max-width: 760px) {
+  .dpad .btn {
+    padding: 8px 6px;
+    font-size: 0.5rem;
+  }
+
+  .panel-split {
+    grid-template-columns: 1fr;
+  }
+}

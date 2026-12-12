@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Shenay's Portfolio</title>
+  <meta name="description" content="Education, skills, languages and musical background of Shenay Jayapal.">
+  <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <canvas data-sprite="lantern" data-scale="3" aria-hidden="true"></canvas>
+      Shenay's Portfolio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html" aria-current="page">About</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="game.html">Forest Game</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1 class="page-title">About me</h1>
+
+    <div class="stack">
+      <section class="win" aria-labelledby="edu-title">
+        <h2 class="win-title" id="edu-title">education</h2>
+        <div class="win-body">
+          <ul class="plain-list">
+            <li><span class="label">2026 &ndash; present</span><strong>ADA University, Baku</strong> &mdash; BS in Computer Science, first year (class of 2030)</li>
+            <li><span class="label">Graduated 2026</span><strong>ADA High School</strong></li>
+            <li><span class="label">Music education</span><strong>G. Garayev Central School of Arts</strong> &mdash; graduated</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="win" aria-labelledby="skills-title">
+          <h2 class="win-title" id="skills-title">programming</h2>
+          <div class="win-body">
+            <ul class="plain-list level-list">
+              <li><span>Python</span><span class="level">Intermediate</span></li>
+              <li><span>SQL</span><span class="level">Intermediate</span></li>
+              <li><span>HTML</span><span class="level">Intermediate</span></li>
+              <li><span>C++</span><span class="level">Basic</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="win" aria-labelledby="lang-title">
+          <h2 class="win-title" id="lang-title">languages</h2>
+          <div class="win-body">
+            <ul class="plain-list level-list">
+              <li><span>Azerbaijani</span><span class="level">C2</span></li>
+              <li><span>Turkish</span><span class="level">C2</span></li>
+              <li><span>English</span><span class="level">C1</span></li>
+              <li><span>Russian</span><span class="level">C1</span></li>
+              <li><span>Italian</span><span class="level">A2</span></li>
+              <li><span>Arabic</span><span class="level">A2</span></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <section class="win" aria-labelledby="interest-title">
+        <h2 class="win-title" id="interest-title">interests</h2>
+        <div class="win-body">
+          <p>What I want to work on: programming, AI and software development, and technology in general. The goal is to become an AI engineer.</p>
+          <p>Away from the screen:</p>
+          <ul class="tag-list">
+            <li>Drawing and painting, 3 years</li>
+            <li>Badminton, 2 years</li>
+            <li>Swimming, 2 years</li>
+            <li>Musical theatre (opera), 1 year</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="win" id="music" aria-labelledby="music-heading">
+        <h2 class="win-title" id="music-heading">music</h2>
+        <div class="win-body">
+          <p>I graduated from the G. Garayev Central School of Arts and have performed as a violinist, vocalist and pianist. I am a laureate of international music competitions. Alongside that, I spent a year training in musical theatre, focused on opera.</p>
+          <div class="grid-2 section-gap-sm">
+            <figure class="photo">
+              <img src="images/music-stage.jpg" width="1320" height="725" loading="lazy" alt="A string ensemble on stage with two violinists at music stands, a conductor and a grand piano">
+              <figcaption>Performing with a string ensemble</figcaption>
+            </figure>
+            <figure class="photo photo-crop">
+              <img src="images/music-piano.jpg" width="720" height="1280" loading="lazy" alt="A person playing an upright piano in a dimly lit hallway, seen in silhouette">
+              <figcaption>At the piano</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <canvas class="treeline" data-treeline aria-hidden="true"></canvas>
+  <footer class="site-footer">
+    <p>Shenay Jayapal &middot; ADA University, Baku &middot; Built for SITE 1101</p>
+  </footer>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/stars.js"></script>
+</body>
+</html>

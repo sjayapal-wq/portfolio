@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forest Game | Shenay's Portfolio</title>
+  <meta name="description" content="An interactive forest version of Shenay Jayapal's portfolio. Walk to the signpost and choose a direction.">
+  <link rel="preload" href="fonts/press-start-2p.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <canvas data-sprite="lantern" data-scale="3" aria-hidden="true"></canvas>
+      Shenay's Portfolio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="game.html" aria-current="page">Forest Game</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="game-main">
+    <h1 class="page-title">The forest</h1>
+
+    <div class="game-links">
+      <a class="btn btn-alt" href="index.html">Back to home</a>
+      <a class="btn btn-alt" href="about.html">Skip the game: normal pages</a>
+    </div>
+
+    <section class="win" aria-label="Forest scene">
+      <h2 class="win-title">crossroads.exe</h2>
+      <div class="win-body game-body">
+        <canvas id="scene" width="320" height="180" role="img" aria-label="A pixel-art forest at night with a signpost, lanterns and fireflies"></canvas>
+
+        <div class="dpad" role="group" aria-label="Choose a direction">
+          <button class="btn dpad-up" type="button" data-view="up">Ahead: Projects</button>
+          <button class="btn dpad-left" type="button" data-view="left">Left: About</button>
+          <button class="btn btn-alt dpad-center" type="button" data-view="center">Crossroads</button>
+          <button class="btn dpad-right" type="button" data-view="right">Right: Music</button>
+          <button class="btn dpad-down" type="button" data-view="down">Behind: Contact</button>
+        </div>
+        <p class="hint">Use the arrow keys or W, A, S, D to turn. Press Esc to go back to the crossroads.</p>
+      </div>
+    </section>
+
+    <section class="win game-panel" aria-live="polite" aria-labelledby="panel-title">
+      <h2 class="win-title" id="panel-title">panel</h2>
+      <div class="win-body" id="panel-body"></div>
+    </section>
+
+    <!-- Content for each direction. The script copies the matching template into the panel. -->
+    <template id="view-center" data-title="the crossroads">
+      <p>You are standing at a crossroads in the forest. The sign has four boards. Turn left, right, ahead or around to see what is there.</p>
+    </template>
+
+    <template id="view-left" data-title="left: about">
+      <p>A small cabin with a lit window. I'm Shenay, a first-year Computer Science student at ADA University in Baku (class of 2030), and a 2026 graduate of ADA High School. I want to become an AI engineer.</p>
+      <ul class="tag-list">
+        <li>Python</li>
+        <li>SQL</li>
+        <li>HTML</li>
+        <li>C++ (basic)</li>
+      </ul>
+      <p class="panel-note">Languages: Azerbaijani and Turkish (C2), English and Russian (C1), Italian and Arabic (A2).</p>
+      <p><a href="about.html">Open the full About page</a></p>
+    </template>
+
+    <template id="view-right" data-title="right: music">
+      <div class="panel-split">
+        <img src="images/music-stage.jpg" width="1320" height="725" loading="lazy" alt="A string ensemble on stage with violinists, a conductor and a grand piano">
+        <div>
+          <p>Violin, voice and piano. I graduated from the G. Garayev Central School of Arts and am a laureate of international music competitions.</p>
+          <p>I also trained in musical theatre (opera) for a year.</p>
+          <p><a href="about.html#music">More on the About page</a></p>
+        </div>
+      </div>
+    </template>
+
+    <template id="view-up" data-title="ahead: projects">
+      <p>Three lanterns hang from the branch, one for each project.</p>
+      <ol class="panel-list">
+        <li><strong>Logic Gates.</strong> A team built NOT, AND and OR gate circuits. I recorded the intro and gave the project data. <a href="https://www.youtube.com/watch?v=n3rLILv75p8" target="_blank" rel="noopener">Watch</a></li>
+        <li><strong>Hour of AI.</strong> I explained the code to the students. <a href="https://www.youtube.com/watch?v=VHGVe7tmvZs" target="_blank" rel="noopener">Watch</a></li>
+        <li><strong>Robotics.</strong> I edited the final video and tested the robot's forward movement and noise sensor. <a href="https://www.youtube.com/watch?v=R9nPVPyVmLs" target="_blank" rel="noopener">Watch</a></li>
+      </ol>
+      <p><a href="projects.html">Open the full Projects page</a></p>
+    </template>
+
+    <template id="view-down" data-title="behind: contact">
+      <p>A mailbox stands by the path. Letters are welcome.</p>
+      <ul class="plain-list">
+        <li><span class="label">Email</span><a href="mailto:sjayapal22831@ada.edu.az">sjayapal22831@ada.edu.az</a></li>
+        <li><span class="label">GitHub</span><a href="https://github.com/sjayapal-wq" target="_blank" rel="noopener">github.com/sjayapal-wq</a></li>
+        <li><span class="label">LinkedIn</span>Shenay Jayapal</li>
+      </ul>
+    </template>
+  </main>
+
+  <canvas class="treeline" data-treeline aria-hidden="true"></canvas>
+  <footer class="site-footer">
+    <p>Shenay Jayapal &middot; ADA University, Baku &middot; Built for SITE 1101</p>
+  </footer>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/stars.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
